@@ -1,0 +1,15 @@
+---
+title: 'Gerar resumo do processo'
+openapi: 'POST /v2/process/{processAnalyticsId}/resume'
+---
+
+Solicita à Tratum IA a geração do resumo de um processo da análise. A requisição não tem corpo.
+
+A geração é assíncrona:
+
+- Se ainda não existe resumo concluído, a resposta é `202` com `status` igual a `RUNNING`. Acompanhe o resultado em [Consultar resumo do processo](/api-reference/endpoint/resumo_processo).
+- Se já existe um resumo concluído, a resposta é `200` com `status` igual a `DONE` e o texto em `content`. Nenhuma nova geração é feita.
+
+<Note>
+  Este endpoint não gera um novo resumo quando já existe um concluído: ele retorna o resumo existente.
+</Note>

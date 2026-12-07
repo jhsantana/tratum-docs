@@ -1587,6 +1587,168 @@
         ]
       }
     },
+    "/v2/process/{processAnalyticsId}/resume": {
+      "get": {
+        "operationId": "getProcessResume",
+        "summary": "Consultar resumo do processo",
+        "description": "Retorna o resumo gerado por IA (Tratum IA) para um processo da análise. Quando nenhum resumo foi solicitado, retorna `status` `INITIAL` com `content` nulo.",
+        "parameters": [
+          {
+            "name": "processAnalyticsId",
+            "in": "path",
+            "description": "Identificador do processo na análise (`partner_process_analytics_id`), no formato UUID.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "3f1c2a7e-9b4d-4e2a-8c1f-5d6e7a8b9c0d"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Situação atual do resumo. `content` só vem preenchido quando `status` é `DONE`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessResumeResponse"
+                },
+                "examples": {
+                  "concluido": {
+                    "summary": "Resumo concluído",
+                    "value": {
+                      "status": "DONE",
+                      "content": "## Resumo do processo\n\nAção de cobrança ajuizada em 2024..."
+                    }
+                  },
+                  "processando": {
+                    "summary": "Resumo em geração",
+                    "value": {
+                      "status": "RUNNING",
+                      "content": null
+                    }
+                  },
+                  "inexistente": {
+                    "summary": "Resumo ainda não solicitado",
+                    "value": {
+                      "status": "INITIAL",
+                      "content": null
+                    }
+                  },
+                  "falha": {
+                    "summary": "Falha na última tentativa de geração",
+                    "value": {
+                      "status": "PROBLEM",
+                      "content": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Usuário sem acesso à organização da análise do processo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessResumeError"
+                },
+                "example": {
+                  "type": null,
+                  "message": null
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "requestProcessResume",
+        "summary": "Gerar resumo do processo",
+        "description": "Solicita a geração assíncrona do resumo do processo. Se já existir um resumo concluído, ele é retornado sem nova geração. A requisição não tem corpo.",
+        "parameters": [
+          {
+            "name": "processAnalyticsId",
+            "in": "path",
+            "description": "Identificador do processo na análise (`partner_process_analytics_id`), no formato UUID.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "3f1c2a7e-9b4d-4e2a-8c1f-5d6e7a8b9c0d"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Já existe um resumo concluído para o processo. Ele é retornado e nenhuma nova geração é feita.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessResumeResponse"
+                },
+                "example": {
+                  "status": "DONE",
+                  "content": "## Resumo do processo\n\nAção de cobrança ajuizada em 2024..."
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Geração enviada para processamento. Consulte o resultado em `GET /v2/process/{processAnalyticsId}/resume`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessResumeAccepted"
+                },
+                "example": {
+                  "status": "RUNNING",
+                  "message": "A geração do resumo está sendo processada."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Usuário sem acesso à organização da análise do processo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessResumeError"
+                },
+                "example": {
+                  "type": null,
+                  "message": null
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Processo não encontrado: o identificador não é um UUID válido ou o processo não está indexado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessResumeAccepted"
+                },
+                "example": {
+                  "status": "NOT_FOUND",
+                  "message": "Processo não encontrado"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/v1/organization/{organizationId}/process/{numberProcess}/INACTIVE": {
       "put": {
         "description": "API para inativar um processo",
@@ -3234,6 +3396,67 @@
               "type": "string",
               "description": "Mensagem descritiva do erro.",
               "example": "Benefícios não encontrados para esta análise"
+            }
+          }
+        },
+        "ProcessResumeResponse": {
+          "type": "object",
+          "description": "Situação e conteúdo do resumo de IA de um processo.",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "INITIAL",
+                "RUNNING",
+                "DONE",
+                "PROBLEM"
+              ],
+              "description": "`INITIAL`: resumo não solicitado (ou indisponível). `RUNNING`: em geração. `DONE`: concluído. `PROBLEM`: a última tentativa falhou; a geração é tentada novamente automaticamente.",
+              "example": "DONE"
+            },
+            "content": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Resumo em Markdown. Preenchido apenas quando `status` é `DONE`.",
+              "example": "## Resumo do processo\n\nAção de cobrança ajuizada em 2024..."
+            }
+          }
+        },
+        "ProcessResumeAccepted": {
+          "type": "object",
+          "description": "Resposta da solicitação de geração quando ainda não há resumo concluído.",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "RUNNING",
+                "NOT_FOUND"
+              ],
+              "example": "RUNNING"
+            },
+            "message": {
+              "type": "string",
+              "example": "A geração do resumo está sendo processada."
+            }
+          }
+        },
+        "ProcessResumeError": {
+          "type": "object",
+          "description": "Corpo de erro de acesso negado. Os campos vêm nulos.",
+          "properties": {
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "message": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           }
         },
