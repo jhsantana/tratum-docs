@@ -47,7 +47,12 @@
               "api-reference/endpoint/activities",
               "api-reference/endpoint/detail",
               "api-reference/endpoint/beneficios",
-              "api-reference/endpoint/beneficios_pagamentos",
+              "api-reference/endpoint/beneficios_pagamentos"
+            ]
+          },
+          {
+            "group": "Tratum IA de Processos",
+            "pages": [
               "api-reference/endpoint/resumo_processo",
               "api-reference/endpoint/resumo_processo_gerar"
             ]
