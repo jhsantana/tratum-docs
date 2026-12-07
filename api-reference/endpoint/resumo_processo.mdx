@@ -1,0 +1,25 @@
+---
+title: 'Consultar resumo do processo'
+openapi: 'GET /v2/process/{processAnalyticsId}/resume'
+---
+
+Retorna o resumo gerado pela Tratum IA para um processo da análise. O resumo vem em Markdown no campo `content`.
+
+O `status` indica a situação do resumo:
+
+- `INITIAL`: nenhum resumo foi solicitado. Use [Gerar resumo do processo](/api-reference/endpoint/resumo_processo_gerar) para criá-lo.
+- `RUNNING`: o resumo está sendo gerado.
+- `DONE`: resumo concluído. O texto vem em `content`.
+- `PROBLEM`: a última tentativa falhou. A geração é tentada novamente de forma automática.
+
+<Note>
+  `content` só vem preenchido quando `status` é `DONE`.
+</Note>
+
+## Fluxo recomendado
+
+1. Chame este endpoint. Se o `status` for `DONE`, use o `content`.
+2. Se o `status` for `INITIAL`, chame [Gerar resumo do processo](/api-reference/endpoint/resumo_processo_gerar).
+3. Repita esta consulta a cada 3 segundos até o `status` ser `DONE`. Recomendamos parar após cerca de 2 minutos (40 tentativas).
+
+O resultado fica salvo. Se você interromper as consultas, uma chamada posterior retorna o resumo pronto.
