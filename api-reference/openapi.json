@@ -2969,9 +2969,516 @@
         }
       ]
     }
-  }
-
-
+  },
+    "/v1/organizations/{organizationId}/holder/{holderId}/document/{documentNumber}/addresses": {
+      "get": {
+        "operationId": "getAddresses",
+        "summary": "Consultar endereços e geolocalização",
+        "description": "Retorna os endereços vinculados ao CPF ou CNPJ, com latitude, longitude e links de mapa. Lista vazia significa que o documento não tem endereço encontrado.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "description": "ID da organização",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "holderId",
+            "in": "path",
+            "required": true,
+            "description": "ID do parceiro (holder)",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "documentNumber",
+            "in": "path",
+            "required": true,
+            "description": "CPF ou CNPJ consultado. Pode ser enviado com ou sem pontuação.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de endereços do documento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KycAddress"
+                  }
+                },
+                "example": [
+                  {
+                    "addressMain": "Avenida Paulista",
+                    "number": "1000",
+                    "complement": "Andar 10",
+                    "neighborhood": "Bela Vista",
+                    "zipCode": "01310100",
+                    "city": "Sao Paulo",
+                    "state": "SP",
+                    "country": "BRASIL",
+                    "type": "WORK",
+                    "isMain": true,
+                    "isRecent": true,
+                    "isActive": true,
+                    "lastUpdateDate": "2026-10-01T00:00:00Z",
+                    "latitude": -23.5649,
+                    "longitude": -46.6519,
+                    "mapsUrl": "https://www.google.com/maps?q=-23.5649,-46.6519",
+                    "staticMapUrl": "https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/..."
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido"
+          },
+          "404": {
+            "description": "Organização ou parceiro não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "ORGANIZATION_NOT_EXISTS": {
+                    "summary": "Organização não encontrada",
+                    "value": {
+                      "type": "ORGANIZATION_NOT_EXISTS",
+                      "message": "Organização não existe"
+                    }
+                  },
+                  "HOLDER_NOT_EXISTS": {
+                    "summary": "Parceiro não encontrado",
+                    "value": {
+                      "type": "HOLDER_NOT_EXISTS",
+                      "message": "Parceiro não existe"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Fonte de endereços indisponível no momento. Tente novamente. A resposta vem sem corpo."
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationId}/holder/{holderId}/document/{documentNumber}/federal": {
+      "get": {
+        "operationId": "getFederalData",
+        "summary": "Consultar contratos públicos e licitações federais",
+        "description": "Retorna os contratos do Poder Executivo Federal (Portal da Transparência) e as licitações federais com resultado nos últimos 365 dias (Compras.gov/PNCP) para o CPF ou CNPJ. Em cada campo, `null` indica fonte indisponível e lista vazia indica que nada foi encontrado.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "description": "ID da organização",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "holderId",
+            "in": "path",
+            "required": true,
+            "description": "ID do parceiro (holder)",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "documentNumber",
+            "in": "path",
+            "required": true,
+            "description": "CPF ou CNPJ consultado. Pode ser enviado com ou sem pontuação.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contratos e licitações federais do documento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FederalData"
+                },
+                "example": {
+                  "federalContracts": [
+                    {
+                      "numero": "00012/2025",
+                      "objeto": "Prestação de serviços de manutenção predial",
+                      "orgao": "Ministério da Economia",
+                      "orgaoVinculado": "Ministério da Economia",
+                      "unidadeGestora": "Coordenação-Geral de Logística",
+                      "modalidadeCompra": "Pregão",
+                      "situacao": "Ativo",
+                      "valorInicial": 150000,
+                      "valorFinal": 162000,
+                      "dataAssinatura": "2025-03-10",
+                      "dataInicioVigencia": "2025-03-15",
+                      "dataFimVigencia": "2026-03-14"
+                    }
+                  ],
+                  "federalBids": [
+                    {
+                      "idContratacaoPncp": "00394460000141-1-000123/2026",
+                      "orgaoCnpj": "00394460000141",
+                      "orgao": "Ministério da Economia",
+                      "uf": "DF",
+                      "codigoUnidade": "170001",
+                      "itensComResultado": 2,
+                      "valorTotalHomologado": 48500,
+                      "dataResultado": "2026-08-20",
+                      "situacao": "Homologado",
+                      "linkPncp": "https://pncp.gov.br/app/editais/00394460000141/2026/123"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido"
+          },
+          "404": {
+            "description": "Organização ou parceiro não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "ORGANIZATION_NOT_EXISTS": {
+                    "summary": "Organização não encontrada",
+                    "value": {
+                      "type": "ORGANIZATION_NOT_EXISTS",
+                      "message": "Organização não existe"
+                    }
+                  },
+                  "HOLDER_NOT_EXISTS": {
+                    "summary": "Parceiro não encontrado",
+                    "value": {
+                      "type": "HOLDER_NOT_EXISTS",
+                      "message": "Parceiro não existe"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/analytics/{analysisId}/diff": {
+      "post": {
+        "operationId": "getAnalysesDiff",
+        "summary": "Consultar quadro comparativo da análise",
+        "description": "Retorna o quadro comparativo entre a análise informada e a análise anterior do mesmo documento (análises recorrentes). O conteúdo é o resumo da comparação mais recente gerada para a análise.",
+        "parameters": [
+          {
+            "name": "analysisId",
+            "in": "path",
+            "required": true,
+            "description": "ID da análise (`userPlanConsumeAnalyticsId`) - Gerado no endpoint /v2/analytics",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "organizationId"
+                ],
+                "properties": {
+                  "organizationId": {
+                    "type": "integer",
+                    "format": "int64",
+                    "description": "ID da organização dona da análise"
+                  }
+                }
+              },
+              "example": {
+                "organizationId": 1006
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resumo da comparação. Objeto JSON com o resultado da comparação gerado pela Tratum.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido, ou usuário sem acesso à organização",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "USERORGANIZATION_ACCESS_DENIED": {
+                    "summary": "Usuário sem acesso à organização",
+                    "value": {
+                      "type": "USERORGANIZATION_ACCESS_DENIED",
+                      "message": "Usuário não tem acesso a esta Organização"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organização, usuário ou análise não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "ORGANIZATION_NOT_EXISTS": {
+                    "summary": "Organização não encontrada",
+                    "value": {
+                      "type": "ORGANIZATION_NOT_EXISTS",
+                      "message": "Organização não existe"
+                    }
+                  },
+                  "USERNAME_NOT_EXISTS": {
+                    "summary": "Usuário não encontrado",
+                    "value": {
+                      "type": "USERNAME_NOT_EXISTS",
+                      "message": "Usuário não existe"
+                    }
+                  },
+                  "USERPLANCONSUMEANALYTICSID_NOT_EXISTS": {
+                    "summary": "Análise não encontrada",
+                    "value": {
+                      "type": "USERPLANCONSUMEANALYTICSID_NOT_EXISTS",
+                      "message": "Análise não existe"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/certification/fake/{analysisId}": {
+      "get": {
+        "operationId": "getCertificates",
+        "summary": "Listar certidões da análise",
+        "description": "Lista as certidões da análise. Se nenhuma certidão foi solicitada ainda, retorna `isFake` igual a `true` e a lista das certidões disponíveis para o tipo de documento, com os campos de status vazios.",
+        "parameters": [
+          {
+            "name": "analysisId",
+            "in": "path",
+            "required": true,
+            "description": "ID da análise (`userPlanConsumeAnalyticsId`) - Gerado no endpoint /v2/analytics",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certidões da análise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificateListResponse"
+                },
+                "examples": {
+                  "solicitadas": {
+                    "summary": "Certidões já solicitadas",
+                    "value": {
+                      "isFake": false,
+                      "list": [
+                        {
+                          "id": "6750c1e2a1b2c3d4e5f60789",
+                          "createdAt": "2026-12-10T14:32:10",
+                          "updatedAt": "2026-12-10T14:33:02",
+                          "statusIndex": "DONE",
+                          "linkS3": "https://inove4u-upload.s3.amazonaws.com/...",
+                          "baseStatusCertification": "NADA CONSTA",
+                          "certificationName": "Certidão Negativa de Débitos Trabalhistas",
+                          "reason": null
+                        }
+                      ]
+                    }
+                  },
+                  "nao_solicitadas": {
+                    "summary": "Nenhuma certidão solicitada",
+                    "value": {
+                      "isFake": true,
+                      "list": [
+                        {
+                          "certificationName": "Certidão Negativa de Débitos Trabalhistas",
+                          "createdAt": null,
+                          "userPlanConsumeAnalytics": 123456,
+                          "statusIndex": null,
+                          "linkS3": null,
+                          "baseStatusCertification": null
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido"
+          },
+          "404": {
+            "description": "Usuário não encontrado"
+          }
+        }
+      }
+    },
+    "/v1/certification/{analysisId}": {
+      "get": {
+        "operationId": "requestCertificates",
+        "summary": "Solicitar certidões da análise",
+        "description": "Solicita a busca das certidões da análise que ainda não foram pedidas e retorna a situação de todas. Retorna `200` quando todas estão concluídas e `202` enquanto alguma ainda está em processamento.",
+        "parameters": [
+          {
+            "name": "analysisId",
+            "in": "path",
+            "required": true,
+            "description": "ID da análise (`userPlanConsumeAnalyticsId`) - Gerado no endpoint /v2/analytics",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Todas as certidões concluídas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificateRequestResponse"
+                },
+                "example": {
+                  "status": "sucess",
+                  "result": {
+                    "total": 1,
+                    "items": [
+                      {
+                        "id": "6750c1e2a1b2c3d4e5f60789",
+                        "createdAt": "2026-12-10T14:32:10",
+                        "updatedAt": "2026-12-10T14:33:02",
+                        "statusIndex": "DONE",
+                        "linkS3": "https://inove4u-upload.s3.amazonaws.com/...",
+                        "baseStatusCertification": "NADA CONSTA",
+                        "certificationName": "Certidão Negativa de Débitos Trabalhistas",
+                        "reason": null
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Certidões em processamento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificateRequestResponse"
+                },
+                "example": {
+                  "status": "processing",
+                  "result": {
+                    "total": 1,
+                    "items": [
+                      {
+                        "id": "6750c1e2a1b2c3d4e5f60789",
+                        "createdAt": "2026-12-10T14:32:10",
+                        "updatedAt": null,
+                        "statusIndex": "RUNNING",
+                        "linkS3": null,
+                        "baseStatusCertification": null,
+                        "certificationName": "Certidão Negativa de Débitos Trabalhistas",
+                        "reason": null
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido"
+          },
+          "404": {
+            "description": "Usuário não encontrado"
+          }
+        }
+      }
+    },
+    "/v1/certification/userPlanConsumeCertificationDetailId/{certificateId}": {
+      "get": {
+        "operationId": "pendentCertificates",
+        "summary": "Refazer certidão pendente",
+        "description": "Solicita novamente uma certidão da análise. A certidão volta para `RUNNING` e o resultado anterior é descartado. A resposta vem sem corpo; acompanhe o resultado em Listar certidões da análise.",
+        "parameters": [
+          {
+            "name": "certificateId",
+            "in": "path",
+            "required": true,
+            "description": "ID da certidão (campo `id` retornado em Listar certidões da análise)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nova busca da certidão solicitada. A resposta vem sem corpo."
+          },
+          "401": {
+            "description": "Token ausente ou inválido"
+          },
+          "404": {
+            "description": "Usuário não encontrado"
+          }
+        }
+      }
+    }
   },
 
 
@@ -3767,8 +4274,392 @@
             "description": "ID do radar ao qual o processo será associado"
           }
         }
-      }  
-    
+      },
+      "ApiError": {
+        "type": "object",
+        "description": "Corpo de erro.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Código do erro.",
+            "example": "ORGANIZATION_NOT_EXISTS"
+          },
+          "message": {
+            "type": "string",
+            "description": "Mensagem descritiva do erro.",
+            "example": "Organização não existe"
+          }
+        }
+      },
+      "KycAddress": {
+        "type": "object",
+        "properties": {
+          "addressMain": {
+            "type": "string",
+            "description": "Logradouro"
+          },
+          "number": {
+            "type": "string",
+            "description": "Número"
+          },
+          "complement": {
+            "type": "string",
+            "description": "Complemento"
+          },
+          "neighborhood": {
+            "type": "string",
+            "description": "Bairro"
+          },
+          "zipCode": {
+            "type": "string",
+            "description": "CEP"
+          },
+          "city": {
+            "type": "string",
+            "description": "Cidade"
+          },
+          "state": {
+            "type": "string",
+            "description": "UF"
+          },
+          "country": {
+            "type": "string",
+            "description": "País"
+          },
+          "type": {
+            "type": "string",
+            "description": "Tipo do endereço (ex.: `HOME`, `WORK`)"
+          },
+          "isMain": {
+            "type": "boolean",
+            "description": "Endereço principal do documento"
+          },
+          "isRecent": {
+            "type": "boolean",
+            "description": "Endereço recente"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Endereço ativo"
+          },
+          "lastUpdateDate": {
+            "type": "string",
+            "description": "Data da última atualização do endereço na fonte"
+          },
+          "latitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Latitude"
+          },
+          "longitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Longitude"
+          },
+          "mapsUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Link do Google Maps para as coordenadas. `null` quando não há coordenadas."
+          },
+          "staticMapUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "URL de imagem estática do mapa (600x400). `null` quando não há coordenadas."
+          }
+        }
+      },
+      "FederalData": {
+        "type": "object",
+        "properties": {
+          "federalContracts": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Contratos do Poder Executivo Federal (Portal da Transparência). `null` = fonte indisponível.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "numero": {
+                  "type": "string",
+                  "description": "Número do contrato"
+                },
+                "objeto": {
+                  "type": "string",
+                  "description": "Objeto do contrato"
+                },
+                "orgao": {
+                  "type": "string",
+                  "description": "Órgão contratante"
+                },
+                "orgaoVinculado": {
+                  "type": "string",
+                  "description": "Órgão vinculado"
+                },
+                "unidadeGestora": {
+                  "type": "string",
+                  "description": "Unidade gestora"
+                },
+                "modalidadeCompra": {
+                  "type": "string",
+                  "description": "Modalidade da compra"
+                },
+                "situacao": {
+                  "type": "string",
+                  "description": "Situação do contrato"
+                },
+                "valorInicial": {
+                  "type": "number",
+                  "description": "Valor inicial"
+                },
+                "valorFinal": {
+                  "type": "number",
+                  "description": "Valor final"
+                },
+                "dataAssinatura": {
+                  "type": "string",
+                  "description": "Data de assinatura"
+                },
+                "dataInicioVigencia": {
+                  "type": "string",
+                  "description": "Início da vigência"
+                },
+                "dataFimVigencia": {
+                  "type": "string",
+                  "description": "Fim da vigência"
+                }
+              }
+            }
+          },
+          "federalBids": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Licitações federais com resultado para o documento nos últimos 365 dias (Compras.gov/PNCP). `null` = fonte indisponível.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "idContratacaoPncp": {
+                  "type": "string",
+                  "description": "ID da contratação no PNCP"
+                },
+                "orgaoCnpj": {
+                  "type": "string",
+                  "description": "CNPJ do órgão"
+                },
+                "orgao": {
+                  "type": "string",
+                  "description": "Órgão"
+                },
+                "uf": {
+                  "type": "string",
+                  "description": "UF"
+                },
+                "codigoUnidade": {
+                  "type": "string",
+                  "description": "Código da unidade"
+                },
+                "itensComResultado": {
+                  "type": "integer",
+                  "description": "Quantidade de itens com resultado para o documento"
+                },
+                "valorTotalHomologado": {
+                  "type": "number",
+                  "description": "Valor total homologado"
+                },
+                "dataResultado": {
+                  "type": "string",
+                  "description": "Data do resultado"
+                },
+                "situacao": {
+                  "type": "string",
+                  "description": "Situação"
+                },
+                "linkPncp": {
+                  "type": "string",
+                  "description": "Link da contratação no PNCP"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CertificateListResponse": {
+        "type": "object",
+        "properties": {
+          "isFake": {
+            "type": "boolean",
+            "description": "`true` quando nenhuma certidão foi solicitada e a lista mostra apenas as certidões disponíveis."
+          },
+          "list": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "ID da certidão. Use em Refazer certidão pendente."
+                },
+                "createdAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Data de criação (`yyyy-MM-ddTHH:mm:ss`)"
+                },
+                "updatedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Data da última atualização (`yyyy-MM-ddTHH:mm:ss`)"
+                },
+                "statusIndex": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "INITIAL",
+                    "RUNNING",
+                    "DONE",
+                    "PROBLEM",
+                    "INDEX",
+                    "NOT_IMPLEMENTED",
+                    "FAILED_PERMANENTLY",
+                    null
+                  ],
+                  "description": "Situação da certidão. `DONE` indica certidão emitida; `PROBLEM` indica falha e pode ser refeita."
+                },
+                "linkS3": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Link temporário para baixar o PDF da certidão"
+                },
+                "baseStatusCertification": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Resultado da certidão informado pelo emissor"
+                },
+                "certificationName": {
+                  "type": "string",
+                  "description": "Nome da certidão"
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Motivo da falha, quando houver"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CertificateRequestResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "sucess",
+              "processing"
+            ],
+            "description": "`sucess` quando todas as certidões estão concluídas"
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "Quantidade de certidões"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "ID da certidão. Use em Refazer certidão pendente."
+                    },
+                    "createdAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Data de criação (`yyyy-MM-ddTHH:mm:ss`)"
+                    },
+                    "updatedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Data da última atualização (`yyyy-MM-ddTHH:mm:ss`)"
+                    },
+                    "statusIndex": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "INITIAL",
+                        "RUNNING",
+                        "DONE",
+                        "PROBLEM",
+                        "INDEX",
+                        "NOT_IMPLEMENTED",
+                        "FAILED_PERMANENTLY",
+                        null
+                      ],
+                      "description": "Situação da certidão. `DONE` indica certidão emitida; `PROBLEM` indica falha e pode ser refeita."
+                    },
+                    "linkS3": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Link temporário para baixar o PDF da certidão"
+                    },
+                    "baseStatusCertification": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Resultado da certidão informado pelo emissor"
+                    },
+                    "certificationName": {
+                      "type": "string",
+                      "description": "Nome da certidão"
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Motivo da falha, quando houver"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
       "securitySchemes": {
         "bearerAuth": {

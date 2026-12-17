@@ -1,0 +1,13 @@
+---
+title: 'Consultar endereços e geolocalização'
+openapi: 'GET /v1/organizations/{organizationId}/holder/{holderId}/document/{documentNumber}/addresses'
+---
+
+Retorna os endereços vinculados a um CPF ou CNPJ. Cada endereço traz latitude e longitude, um link do Google Maps (`mapsUrl`) e uma imagem estática do mapa (`staticMapUrl`).
+
+- Lista vazia: nenhum endereço encontrado para o documento.
+- `mapsUrl` e `staticMapUrl` vêm `null` quando o endereço não tem coordenadas.
+
+<Note>
+  Se a resposta for `503`, a fonte de endereços está indisponível no momento. Tente novamente.
+</Note>

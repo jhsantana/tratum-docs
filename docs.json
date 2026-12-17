@@ -58,6 +58,32 @@
             ]
           },
           {
+            "group": "Monitoria de análises",
+            "pages": [
+              "api-reference/endpoint/analise_diff"
+            ]
+          },
+          {
+            "group": "Certidões",
+            "pages": [
+              "api-reference/endpoint/certidoes_listar",
+              "api-reference/endpoint/certidoes_solicitar",
+              "api-reference/endpoint/certidoes_refazer"
+            ]
+          },
+          {
+            "group": "Endereço e Geolocalização",
+            "pages": [
+              "api-reference/endpoint/enderecos_geolocalizacao"
+            ]
+          },
+          {
+            "group": "Contratos Públicos e Licitação Federal",
+            "pages": [
+              "api-reference/endpoint/federal_contratos_licitacoes"
+            ]
+          },
+          {
             "group": "Webhook",
             "pages": [
               "api-reference/endpoint/webhook"

@@ -1,0 +1,8 @@
+---
+title: 'Consultar quadro comparativo'
+openapi: 'POST /v2/analytics/{analysisId}/diff'
+---
+
+Retorna o quadro comparativo de uma análise recorrente: o que mudou entre a análise informada e a análise anterior do mesmo documento.
+
+Envie no corpo o `organizationId` da organização dona da análise. O usuário do token precisa ter acesso a essa organização.
