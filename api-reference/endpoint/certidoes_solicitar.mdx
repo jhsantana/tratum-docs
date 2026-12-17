@@ -1,0 +1,11 @@
+---
+title: 'Solicitar certidões da análise'
+openapi: 'GET /v1/certification/{analysisId}'
+---
+
+Solicita a busca das certidões da análise que ainda não foram pedidas e retorna a situação de todas.
+
+- `202` com `status` igual a `processing`: alguma certidão ainda está sendo emitida.
+- `200` com `status` igual a `sucess`: todas as certidões foram concluídas.
+
+Chamar de novo não duplica certidões já solicitadas. Para acompanhar o andamento, use [Listar certidões da análise](/api-reference/endpoint/certidoes_listar).

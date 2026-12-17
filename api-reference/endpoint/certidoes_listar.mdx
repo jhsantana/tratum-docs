@@ -1,0 +1,15 @@
+---
+title: 'Listar certidões da análise'
+openapi: 'GET /v1/certification/fake/{analysisId}'
+---
+
+Lista as certidões de uma análise e a situação de cada uma.
+
+- `isFake` igual a `false`: as certidões já foram solicitadas. Cada item traz `statusIndex`, o resultado (`baseStatusCertification`) e o link do PDF (`linkS3`) quando a certidão estiver pronta.
+- `isFake` igual a `true`: nenhuma certidão foi solicitada ainda. A lista mostra as certidões disponíveis para o tipo de documento, com os campos de status vazios. Use [Solicitar certidões da análise](/api-reference/endpoint/certidoes_solicitar) para iniciar a busca.
+
+Uma certidão com `statusIndex` igual a `PROBLEM` pode ser pedida de novo em [Refazer certidão pendente](/api-reference/endpoint/certidoes_refazer).
+
+<Note>
+  `linkS3` é um link temporário. Consulte este endpoint de novo para obter um link válido.
+</Note>

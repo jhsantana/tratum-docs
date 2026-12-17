@@ -1,0 +1,15 @@
+---
+title: 'Consultar contratos públicos e licitações federais'
+openapi: 'GET /v1/organizations/{organizationId}/holder/{holderId}/document/{documentNumber}/federal'
+---
+
+Retorna a participação de um CPF ou CNPJ em contratações do governo federal:
+
+- `federalContracts`: contratos do Poder Executivo Federal, vindos do Portal da Transparência.
+- `federalBids`: licitações federais com resultado para o documento nos últimos 365 dias, vindas do Compras.gov/PNCP.
+
+As duas fontes são consultadas separadamente. Se uma delas falhar, só o campo dela vem `null`.
+
+<Note>
+  `null` indica que a fonte estava indisponível. Lista vazia indica que nada foi encontrado para o documento.
+</Note>

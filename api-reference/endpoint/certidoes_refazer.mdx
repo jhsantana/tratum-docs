@@ -1,0 +1,8 @@
+---
+title: 'Refazer certidão pendente'
+openapi: 'GET /v1/certification/userPlanConsumeCertificationDetailId/{certificateId}'
+---
+
+Pede de novo uma certidão específica da análise, por exemplo uma com `statusIndex` igual a `PROBLEM`. O resultado anterior da certidão é descartado e ela volta para `RUNNING`.
+
+Use como `certificateId` o campo `id` da certidão retornado em [Listar certidões da análise](/api-reference/endpoint/certidoes_listar). A resposta vem sem corpo: acompanhe o resultado pela listagem.
